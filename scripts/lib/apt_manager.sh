@@ -884,8 +884,14 @@ cleanup() {
         print_warning "⚠️  Package cache cleaning encountered issues"
     fi
     
-    print_success "🎉 System cleanup completed successfully"
-    print_status "💽 Disk space has been reclaimed and system maintenance performed"
+    if [ $autoremove_exit_code -eq 0 ] && [ $autoclean_exit_code -eq 0 ]; then
+        print_success "🎉 System cleanup completed successfully"
+        print_status "💽 Disk space has been reclaimed and system maintenance performed"
+    elif [ $autoremove_exit_code -ne 0 ] && [ $autoclean_exit_code -ne 0 ]; then
+        print_error "System cleanup failed: neither autoremove nor autoclean succeeded"
+    else
+        print_warning "System cleanup only partly completed; see the warnings above"
+    fi
     
     ask_continue
 }
