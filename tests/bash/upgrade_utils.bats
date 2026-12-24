@@ -106,6 +106,29 @@ def456\trefs/tags/latest
 }
 
 # ---------------------------------------------------------------------------
+# get_github_latest_tag (GitHub tags API)
+# ---------------------------------------------------------------------------
+
+@test "get_github_latest_tag: skips a prerelease tag listed first" {
+    # Order as served for aws/aws-cli when 2.44.8 was the latest release.
+    curl() {
+        printf '    "name": "%s",\n' 2.45.0-credsd-preview 2.44.8 2.44.7
+    }
+    git() { return 1; }
+    run get_github_latest_tag aws aws-cli
+    [ "$status" -eq 0 ]
+    [ "$output" = "2.44.8" ]
+}
+
+@test "get_github_latest_tag: only prereleases in the API page falls back to ls-remote" {
+    curl() { printf '    "name": "%s",\n' v3.0.0-preview; }
+    git() { printf 'abc\trefs/tags/%s\n' v3.0.0-preview v2.9.1; }
+    run get_github_latest_tag owner repo
+    [ "$status" -eq 0 ]
+    [ "$output" = "2.9.1" ]
+}
+
+# ---------------------------------------------------------------------------
 # get_config
 # ---------------------------------------------------------------------------
 

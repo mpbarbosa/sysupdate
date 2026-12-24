@@ -331,7 +331,11 @@ get_github_latest_version() {
 
 # Fetch latest version from GitHub tags (when releases are not used)
 # Usage: get_github_latest_tag "owner" "repo"
-# Returns: version string from the first tag (e.g., "2.32.11")
+# Returns: highest stable version among the tags (e.g., "2.32.11")
+#
+# Not simply the first tag: the API lists prereleases too, and aws-cli's
+# "2.45.0-credsd-preview" sorted ahead of the real latest, 2.44.8. That offered
+# an update the stable installer could never deliver.
 get_github_latest_tag() {
     local owner="$1"
     local repo="$2"
@@ -344,9 +348,8 @@ get_github_latest_tag() {
     local version
     version=$(curl -s "https://api.github.com/repos/$owner/$repo/tags" | \
               grep '"name"' | \
-              head -1 | \
               sed -E 's/.*"([^"]+)".*/\1/' | \
-              sed 's/^v//')
+              select_highest_semver_tag)
 
     if [ -z "$version" ]; then
         version=$(get_github_latest_remote_tag_fallback "$owner" "$repo")
